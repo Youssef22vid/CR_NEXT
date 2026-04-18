@@ -5,13 +5,8 @@ import "slick-carousel/slick/slick-theme.css";
 import "@fortawesome/fontawesome-free/css/all.css";
 import "./globals.css";
 import Footer from "./_Components/Footer/Footer";
-import { Toaster } from "@/components/ui/sonner";
-import UserProvider from "./_Components/UserProvider/UserProvider";
-import { ThemeProvider } from "next-themes";
-import CountProvider from "src/CountProvider";
-import WishProvider from "src/WishProvider";
 import { Navbar } from "./_Components/Navbar/Navbar";
-
+import AllProviders from "./_Components/Allproviders"; 
 
 const Encode_Sansfont = Encode_Sans({
   subsets: ["latin"],
@@ -25,33 +20,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        data-new-gr-c-s-check-loaded="14.1251.0"
-        data-gr-ext-installed=""
-        className= {` ${Encode_Sansfont.className}  bg-gradient-to-br from-white via-blue-100 to-purple-300 dark:bg-gradient-to-br dark:from-[#0f172a] dark:via-[#2f3844] dark:to-[#3c1e50] flex flex-col justify-between text-black dark:text-white`}
+        className={`${Encode_Sansfont.className} bg-gradient-to-br from-white via-blue-100 to-purple-300 dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-900`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <UserProvider >
-            <WishProvider>
-              <CountProvider>
-              <Navbar />
-              <main className="p-5">
-                {children}
-                <Toaster />
-              </main>
-              <Footer />
-            </CountProvider>
-            </WishProvider>
-          </UserProvider>
-        </ThemeProvider>
+        <AllProviders>
+          <Navbar />
+          <main className="p-5">
+            {children}
+          </main>
+          <Footer />
+        </AllProviders>
       </body>
     </html>
   );

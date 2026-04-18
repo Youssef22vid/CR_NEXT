@@ -1,7 +1,8 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import type { User, Session } from "next-auth";
+import type { User, Session} from "next-auth";
 import type { JWT } from "next-auth/jwt";
+import { es } from "zod/v4/locales";
 
 interface AuthUser {
   token?: string;
@@ -27,8 +28,8 @@ interface CustomJWT extends JWT {
   token?: string;
   accessToken?: string;
 }
-
-const config = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const authOptions: any = {
   secret: process.env.NEXTAUTH_SECRET || "any_random_string_here_123",
   session: {
     strategy: "jwt",
@@ -44,7 +45,7 @@ const config = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-  
+
         const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://ecommerce.routemisr.com/api/v1";
         const res = await fetch(`${baseUrl}/auth/signin`, {
           method: "POST",
@@ -101,6 +102,7 @@ const config = {
   },
 };
 
-const handler = (NextAuth as any)(config);
+// @ts-expect-error
+const handler = NextAuth(authOptions);
 
 export { handler as GET, handler as POST };
