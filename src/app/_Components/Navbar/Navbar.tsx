@@ -34,8 +34,9 @@ const Navbar = () => {
         { path: "/products", content: "Products" , protected : false },
         { path: "/category", content: "Category" , protected : false },
         { path: "/brands", content: "Brands" , protected : false },
-        // { path: "/cart", content: "Cart" , protected : true },
-        // { path: "/wishlist", content: "Wishlist" , protected : false },
+        { path: "/categories", content: "All Categories" , protected : false},
+        { path: "/cart", content: "Cart" , protected : true },
+        { path: "/wishlist", content: "Wishlist" , protected : false },
         { path: "/allorders", content: "Orders" , protected : true },
       ];
     
@@ -45,13 +46,31 @@ const Navbar = () => {
       ];
     
       const { data , status} = useSession();
-      const {count} = useContext(CountContext)
-      const {wishCount} = useContext(WishContext)
+      const {count} = useContext(CountContext);
+      const wishContext = useContext(WishContext);
+      const wishlistCount = wishContext?.wishlistCount ?? 0;
       
       function logOut(){
         signOut({
           callbackUrl:"/"
         })
+      }
+
+      const renderMenuLink = (item: { path: string; content: string; protected?: boolean }) => {
+        const badge = item.path === "/cart" ? count : item.path === "/wishlist" ? wishlistCount : null;
+
+        return (
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link className={pathname === item.path ? 'text-main relative' : 'relative'} href={item.path}>
+              {item.content}
+              {badge !== null && (
+                <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 w-4 h-4 flex justify-center items-center rounded-sm text-white text-xs">
+                  {badge}
+                </span>
+              )}
+            </Link>
+          </NavigationMenuLink>
+        );
       }
 
   return (
@@ -75,46 +94,13 @@ const Navbar = () => {
 
                         return <NavigationMenuItem key={item.path}>
                             {
-                            item.protected && status == "authenticated" && <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == item.path ? 'text-main' : ''} href={item.path}>{item.content}</Link>
-                            </NavigationMenuLink>
+                            item.protected && status == "authenticated" && renderMenuLink(item)
                             }
                             {
-                            !item.protected && <NavigationMenuLink
-                            asChild
-                            className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == item.path ? 'text-main ' : ''} href={item.path}>{item.content}</Link>
-                            </NavigationMenuLink>
+                            !item.protected && renderMenuLink(item)
                             }
                         </NavigationMenuItem>
                         })}
-                        
-                        {
-                                status == "authenticated" && 
-                            
-                            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == '/cart' ? 'text-main relative' : 'relative'} href='/cart'> Cart 
-                            <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 w-4 h-4 flex justify-center items-center rounded-sm text-white">
-                                {count}
-                                </span>
-                            </Link>
-                            </NavigationMenuLink>
-                            }
-                        {
-                                status == "authenticated" && 
-                            
-                            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == '/wishlist' ? 'text-main relative' : 'relative'} href='/wishlist'> wishlist 
-                            <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 w-4 h-4 flex justify-center items-center rounded-sm text-white">
-                                {wishCount}
-                                </span>
-                            </Link>
-                            </NavigationMenuLink>
-                            }
 
                     </NavigationMenuList>
             
@@ -195,46 +181,13 @@ const Navbar = () => {
 
                         return <NavigationMenuItem key={item.path}>
                             {
-                            item.protected && status == "authenticated" && <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == item.path ? 'text-main' : ''} href={item.path}>{item.content}</Link>
-                            </NavigationMenuLink>
+                            item.protected && status == "authenticated" && renderMenuLink(item)
                             }
                             {
-                            !item.protected && <NavigationMenuLink
-                            asChild
-                            className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == item.path ? 'text-main ' : ''} href={item.path}>{item.content}</Link>
-                            </NavigationMenuLink>
+                            !item.protected && renderMenuLink(item)
                             }
                         </NavigationMenuItem>
                         })}
-                        
-                        {
-                                status == "authenticated" && 
-                            
-                            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == '/cart' ? 'text-main relative' : 'relative'} href='/cart'> Cart 
-                            <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 w-4 h-4 flex justify-center items-center rounded-sm text-white">
-                                {count}
-                                </span>
-                            </Link>
-                            </NavigationMenuLink>
-                            }
-                        {
-                                status == "authenticated" && 
-                            
-                            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}
-                            >
-                            <Link className={pathname == '/wishlist' ? 'text-main relative' : 'relative'} href='/cart'> wishlist 
-                            <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 w-4 h-4 flex justify-center items-center rounded-sm text-white">
-                                {wishCount}
-                                </span>
-                            </Link>
-                            </NavigationMenuLink>
-                            }
 
                     </NavigationMenuList>
             

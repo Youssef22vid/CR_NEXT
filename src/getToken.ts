@@ -1,22 +1,20 @@
-"use server"
-import { decode } from "next-auth/jwt";
-import { cookies } from "next/headers";
+"use server";
+import { auth } from "./lib/auth";
 
-export async function getUserToken(){
+export async function getUserToken() {
+  const session = await auth();
+  if (!session) return null;
 
-    const tokenChange = process.env.NODE_ENV === 'production' ? '__Secure-next-auth.session-token' : "next-auth.session-token"
-   const cookiesData = await cookies()
-   const encryptedToken =  cookiesData.get(tokenChange)?.value
-
-   const data = await decode({token: encryptedToken, secret: process.env.NEXTAUTH_SECRET!})
-
-    return data?.token
+  // Return the token from the session
+  return (session as { token?: string }).token || null;
 }
-export async function getUserId(){
-   const cookiesData = await cookies()
-   const encryptedToken =  cookiesData.get("next-auth.session-token")?.value
 
-   const data = await decode({token: encryptedToken, secret: process.env.NEXTAUTH_SECRET!})
+export async function getUserId() {
+  const session = await auth();
+  if (!session || !(session as any).user) return null;
 
-    return data?.sub
+  // The user ID might be stored in the session user data
+  // Since the API response structure may vary, we access it safely
+  const user = (session as any).user as { id?: string; _id?: string; [key: string]: unknown };
+  return user.id || user._id || null;
 }

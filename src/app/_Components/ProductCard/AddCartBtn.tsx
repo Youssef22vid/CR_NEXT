@@ -14,18 +14,19 @@ export default  function AddCartBtn({id}:{id:string}) {
    
   try{
      setLoadingBtn(true)
-    const data =await addToCart(id)
+    const data = await addToCart(id)
    
-    if(data.status == 'success'){
-        toast.success(data.message , {position:'top-center'})
-         const sum = data.data.products.reduce((total: number, item : {count: number}) => total + item.count, 0);
-         setCount(sum)
-    setLoadingBtn(false)
+    if (data.status == 'success') {
+      toast.success(data.message, { position: 'top-center' })
+      const sum = data.data.products.reduce((total: number, item: { count: number }) => total + item.count, 0)
+      setCount(sum)
+      setLoadingBtn(false)
+    } else {
+      toast.error(data.message || 'Something went wrong', { position: 'top-center' })
+      setLoadingBtn(false)
     }
-    else toast.error('Some thing wrong happened', {position:'top-center'})
-    
-  }catch(_err){
-    toast.error('please log in first',{position:'top-center'})
+  } catch {
+    toast.error('please log in first', { position: 'top-center' })
   }
 
   }

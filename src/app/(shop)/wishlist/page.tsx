@@ -1,86 +1,55 @@
-'use client'
-import React, { useContext, useEffect, useState } from 'react'
-import { toast } from 'sonner'
-import WishSlider from 'src/app/_Components/WishSlider/WishSlider'
-import { item, Wishlistdata } from 'src/types/wishlist.type'
-import { getWishData, removeWish } from 'src/WishlistAction/WishlistAction'
-import { WishContext } from 'src/WishProvider'
+"use client";
+import React, { useContext, useEffect, useState, useCallback } from "react";
+import Image from "next/image";
+import { item, Wishlistdata } from "src/types/wishlist.type";
+import { getWishlistData } from "src/WishlistAction/WishlistAction";
+import { WishContext } from "src/WishProvider";
 
 export default function Wishlist() {
+  const [wishlist, setwishlist] = useState<item[]>([]);
+  const [wishloading, setwishloading] = useState(true);
+  const wishContext = useContext(WishContext);
 
-  const [wishlist , setwishlist] = useState<item[]>()
-  const [wishloading , setwishloading] = useState(true)
-  const {setWishCount} = useContext(WishContext)
-
-  useEffect(()=>{
-    getWishlistData()
-  },[getWishData])
- async function getWishlistData(){
-    setwishloading(true)
-    const data:Wishlistdata = await getWishData()
-    setwishlist(data.data)
-    setwishloading(false)
-    const sum = data.count;
-    setWishCount(sum);
-    
-  }
-
-  async function remove(id:string){
-    const data = await removeWish(id)
-  
-    if(data.status == 'success'){
-      toast.success(data.message , {position:'top-center'})
-      getWishlistData()
-      const sum = data.count;
-      setWishCount(sum);
-    }else{
-      toast.error('Some thing wrong happened', {position:'top-center'})
-    }
-    
-  }
-
- 
-  return (
-    <div className='min-h-screen'>
-      {
-        wishloading ? 
-        <div className='flex justify-center items-center fixed top-0 left-0 w-full h-full bg-gray-300/50 backdrop-blur-sm z-50'>
-          <span className="loader"></span>
-        </div>
-        : 
-        <>
-        <div className='container max-w-6xl mx-auto my-5'>
-          <h1 className='text-3xl font-bold my-5 '>Your Wishlist </h1>
-          {
-            wishlist?.map((item)=>{
-              const {_id ,imageCover , images ,description ,title ,ratingsAverage, slug , price} = item
-              return (
-                <div key={_id} className='grid grid-cols-12 gap-10 items-center my-5 border-b pb-5'>
-                  <div className='col-span-4'>
-                    
-                   <WishSlider photos={images}/>
-                  </div>
-                  <div className='col-span-8'>
-                    <h1 className='text-3xl font-bold'>{title}</h1>
-                    <p className='text-lg py-2'>{description}</p>
-                    <p className='text-lg py-2 text-main'>{slug}</p>
-
-                    <div className='flex justify-between items-center my-5'>
-                      <span className='text-2xl font-bold'>{price} EGP</span>
-                      <span className='text-lg'><i className="fa-solid fa-star rating-color"></i> {ratingsAverage}</span>
-                    </div>
-                    <button onClick={() => remove(_id)} className=' bg-red-500 text-white px-4 py-2 rounded-md float-end hover:cursor-pointer'>Remove</button>
-                    <div className='clear-both'></div>
-                  </div>
-                </div>
-              )
-            })
-          }
-
-
-        </div>
-        </>
+  const getWishlistDataFromApi = useCallback(async () => {
+    setwishloading(true);
+    try {
+      const data: Wishlistdata = await getWishlistData();
+      if (data && data.status === "success") {
+        setwishlist(data.data);
+        // تحديث العداد في الناف بار فوراً
+        if (wishContext) {
+          wishContext.setWishlistCount(data.count || 0);
+        }
       }
+    } catch {
+      console.error("Error fetching wishlist");
+    } finally {
+      setwishloading(false);
+    }
+  }, [wishContext]);
+
+  useEffect(() => {
+    getWishlistDataFromApi();
+  }, [getWishlistDataFromApi]);
+
+  if (wishloading) return <p className="text-center p-10">جاري التحميل...</p>;
+
+  return (
+    <div className="container mx-auto p-4">
+      <h1 className="text-2xl font-bold mb-6">قائمة أمنياتك</h1>
+      {wishlist.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {wishlist.map((product) => (
+            <div key={product._id} className="border p-4 rounded shadow">
+              <Image src={product.imageCover} alt={product.title} width={300} height={192} className="w-full h-48 object-contain" />
+              <h2 className="mt-2 font-semibold">{product.title}</h2>
+              <p className="text-green-600">{product.price} EGP</p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p>قائمة المفضلة فارغة حالياً.</p>
+      )}
     </div>
-  )
+  );
 }

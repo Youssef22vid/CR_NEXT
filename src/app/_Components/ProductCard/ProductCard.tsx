@@ -1,48 +1,95 @@
-import React from "react";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+"use client";
+import React, { useContext } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Heart } from "lucide-react";
+import { addToWishlist } from "src/WishlistAction/WishlistAction"; // المسار الأضمن عندك
+import { WishContext } from "src/WishProvider";
 import AddCartBtn from "./AddCartBtn";
-import AddToWishlist from "./AddToWishlist";
+import { toast } from "sonner";
 
+interface Product {
+  id?: string;
+  _id?: string;
+  idMeal?: string;
+  imageCover?: string;
+  image?: string;
+  strMealThumb?: string;
+  title?: string;
+  strMeal?: string;
+  description?: string;
+  category?: { name?: string };
+  price?: number;
+  ratingsAverage?: number;
+}
 
+interface ProductCardProps {
+  product: Product;
+}
 
-export default function ProductCard({ item }: { item: { idMeal: string; strMeal: string; strMealThumb: string } }) {
-  const { strMeal, strMealThumb, idMeal } = item;
+// ... واجهة الـ Props وكود الـ Cart
+
+export default function ProductCard({ product }: ProductCardProps) {
+  const wishContext = useContext(WishContext);
+
+  const productId = product?.id || product?._id || product?.idMeal || "";
+  const imageSrc = product?.imageCover || product?.image || product?.strMealThumb || "";
+  const title = product?.title || product?.strMeal || "No title";
+  const description = product?.description || product?.category?.name || "";
+  const price = product?.price ? `${product.price} EGP` : "";
+  const rating = product?.ratingsAverage?.toFixed(1) || "0.0";
+
+  async function handleWishlist(id: string) {
+    const res = await addToWishlist(id);
+    if (res.status === "success") {
+      toast.success(res.message);
+      if (wishContext) {
+        wishContext.setWishlistCount((prev) => prev + 1);
+      }
+    } else {
+      toast.error(res.message);
+    }
+  }
+
+  if (!product) {
+    return null;
+  }
 
   return (
-    <Card className="p-3 relative border bg-gray-300 group dark:bg-gray-800 hover:scale-102 transition-transform duration-300">
-      <AddToWishlist id={idMeal}/>
+    <div className="relative border p-3 rounded-3xl shadow-sm hover:shadow-md transition duration-200 bg-white">
+      {productId && (
+        <button
+          onClick={() => handleWishlist(productId)}
+          className="absolute top-3 right-3 p-2 bg-white rounded-full shadow hover:text-red-500 transition-colors"
+        >
+          <Heart size={20} />
+        </button>
+      )}
 
-         <Link href={"/products/"+idMeal}>
-        <CardHeader>
-        <Image
-          src={strMealThumb}
-          alt={strMeal}
-          width={200}
-          height={200}
-          className="w-full rounded-2xl object-cover"
-        />
-        </CardHeader>
-        <CardContent>
-          <CardTitle className="text-main mt-2">{strMeal}</CardTitle>
-          <CardTitle className="py-2 dark:text-gray-400">{strMeal.split(' ').slice(0,2).join(' ')}</CardTitle>
-
-          <div className="flex justify-between items-center my-1">
-            <span className="dark:text-gray-400">{100}  EGP</span>
-            <span className="dark:text-gray-400"><i className="fa-solid fa-star rating-color"></i> {100}</span>
+      <div className="overflow-hidden rounded-2xl bg-slate-100">
+        {imageSrc ? (
+          <Image
+            src={imageSrc}
+            alt={title}
+            width={400}
+            height={400}
+            className="w-full h-52 object-cover"
+          />
+        ) : (
+          <div className="w-full h-52 flex items-center justify-center text-sm text-slate-500">
+            No image available
           </div>
-        </CardContent>
-      </Link>
-        <CardFooter>
-          <AddCartBtn  id={idMeal}/>
-        </CardFooter>
-    </Card>
+        )}
+      </div>
+
+      <div className="mt-4">
+        <h3 className="text-base font-semibold mb-1">{title}</h3>
+        <p className="text-sm text-slate-600 mb-3">{description}</p>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <span className="text-lg font-bold">{price}</span>
+          <span className="text-sm text-amber-600">{rating}</span>
+        </div>
+        {productId ? <AddCartBtn id={productId} /> : null}
+      </div>
+    </div>
   );
 }

@@ -1,44 +1,33 @@
-"use client"
-import { createContext, Dispatch, SetStateAction, useEffect, useState } from "react";
-import { getUserToken } from 'src/getToken';
-import { Wishlistdata } from "./types/wishlist.type";
-import { getWishData } from "./WishlistAction/WishlistAction";
+"use client";
 
-export const WishContext = createContext<WishContextType>(null!);
+import React, { createContext, useEffect, useState } from "react";
+import { getWishlistData } from "./WishlistAction/WishlistAction"; // تم تعديل الاسم هنا
+
 type WishContextType = {
-        wishCount: number;
-        setWishCount: Dispatch<SetStateAction<number>>;
-      };
-
-
-export default function WishProvider({children}: {children: React.ReactNode}) {
-    const [wishCount , setWishCount] = useState(0);
-
-   async function getWishCount(){
-    const token = await getUserToken();
-    if(token){
-    const data:Wishlistdata = await getWishData();
-    
-    const sum = data.count;
-    setWishCount(sum);
-    //     let sum = 0;
-    //    data.data.products.forEach((item)=>{
-    //     sum += item.count
-    //    })  
-      } 
-    }
-
-    useEffect(()=>{
-         getWishCount();
+  wishlistCount: number;
   
-    },[])
+  setWishlistCount: React.Dispatch<React.SetStateAction<number>>;
+};
 
-    
-      
-    return (
-        <WishContext.Provider value={{wishCount: wishCount, setWishCount: setWishCount}}>
-            {children}
-        </WishContext.Provider>
-    )
+export const WishContext = createContext<WishContextType | null>(null);
+
+export default function WishProvider({ children }: { children: React.ReactNode }) {
+  const [wishlistCount, setWishlistCount] = useState(0);
+
+  async function updateCount() {
+    const data = await getWishlistData();
+    if (data?.status === "success") {
+      setWishlistCount(data.count || 0);
+    }
+  }
+
+  useEffect(() => {
+    updateCount();
+  }, []);
+
+  return (
+    <WishContext.Provider value={{ wishlistCount, setWishlistCount }}>
+      {children}
+    </WishContext.Provider>
+  );
 }
-

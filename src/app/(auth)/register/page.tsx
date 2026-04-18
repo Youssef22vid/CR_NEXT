@@ -15,6 +15,7 @@ import {zodResolver} from "@hookform/resolvers/zod"
 import { Input } from "src/components/ui/input";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 
 
 export default  function Register() {
@@ -35,7 +36,9 @@ export default  function Register() {
     error:"confirm password not match"
   })
 
-  const form = useForm({
+ 
+  const form = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -43,129 +46,129 @@ export default  function Register() {
       rePassword: "",
       phone: ""
     },
-    
-    resolver: zodResolver(registerSchema),
-  });
-
- async  function  handleRegister(values:z.infer<typeof registerSchema>){
-    
-    setBtnloader(false)
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/auth/signup`,{
-      method: "post",
-      body: JSON.stringify(values),
-      headers: {
-        "Content-Type": "application/json"
-      }
-    })
-    const data = await res.json()
-    // console.log(data);
-    if(data.message == "success"){
-      setBtnloader(true)
-      toast.success("Account Created !",{position:"top-center"})
-      router.push("/login")
-    }
-    else{
-      setBtnloader(true)
-      toast.error(data.message , {position:"top-center"})
-      
-    }
-    
-  }
+  })
 
   
+  async function onSubmit(values: z.infer<typeof registerSchema>) {
+    setBtnloader(false) 
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/auth/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      })
 
+      const data = await res.json()
+
+      if (data.message === "success") {
+        const signInResult = await signIn("credentials", {
+          email: values.email,
+          password: values.password,
+          redirect: false,
+        });
+
+        if (signInResult?.ok) {
+          toast.success("تم إنشاء الحساب وتسجيل الدخول بنجاح!");
+          router.push("/products");
+        } else {
+          toast.success("تم إنشاء الحساب بنجاح! من فضلك سجل الدخول.");
+          router.push("/login");
+        }
+      } else {
+        toast.error(data.message);
+      }
+    } catch {
+      toast.error("حدث خطأ ما، حاول مرة أخرى")
+    } finally {
+      setBtnloader(true) 
+    }
+  }
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold my-5"> Register Now </h1>
+    <div className="container mx-auto py-10 max-w-lg">
+        <h2 className="text-2xl font-bold mb-6 text-center">Register Now</h2>
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                {/* حقل الاسم */}
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                                <Input placeholder="Youssef Mohamed" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                
+                {/* حقل الإيميل */}
+                <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                                <Input type="email" placeholder="example@mail.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-      <div >
-        <Form  {...form}>
-        <form className="space-y-4" onSubmit={form.handleSubmit(handleRegister)}>
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Name :</FormLabel>
-                <FormControl>
-                  <Input {...field} type="text" />
-                </FormControl>
+                {/* حقل الباسورد */}
+                <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Password</FormLabel>
+                            <FormControl>
+                                <Input type="password" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                {/* تأكيد الباسورد */}
+                <FormField
+                    control={form.control}
+                    name="rePassword"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Confirm Password</FormLabel>
+                            <FormControl>
+                                <Input type="password" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email :</FormLabel>
-                <FormControl>
-                  <Input {...field} type="email" />
-                </FormControl>
+                {/* رقم الهاتف */}
+                <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Phone</FormLabel>
+                            <FormControl>
+                                <Input placeholder="010..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>password :</FormLabel>
-                <FormControl>
-                  <Input {...field} type="password" />
-                </FormControl>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="rePassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>rePassword :</FormLabel>
-                <FormControl>
-                  <Input {...field} type="password" />
-                </FormControl>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>phone :</FormLabel>
-                <FormControl>
-                  <Input {...field} type="tel" />
-                </FormControl>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-            {
-                Btnloader ? <Button className="w-full bg-main text-white">Register </Button>
-                 : <Button className="bg-main text-white w-full" type="button"> <i className="fa-solid fa-spinner fa-spin"></i> </Button>
-         
-            }
-          
-        </form>
-      </Form>
-      </div>
+                <Button disabled={!Btnloader} type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700">
+                    { !Btnloader ? "Loading..." : "Register Now" }
+                </Button>
+            </form>
+        </Form>
     </div>
-  );
+  )
 }

@@ -54,50 +54,50 @@
 //   );
 // }
 "use client";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { item, Wishlistdata } from "src/types/wishlist.type";
-import { addToWish, getWishData } from "src/WishlistAction/WishlistAction";
+import { addToWishlist, getWishlistData } from "src/WishlistAction/WishlistAction";
 import { WishContext } from "src/WishProvider";
 
 export default function AddToWishlist({ id }: { id: string }) {
-  const { setWishCount } = useContext(WishContext);
+  const wishContext = useContext(WishContext);
   const [heart, setheart] = useState(false);
-  const [data, setdata] = useState<item[]>([]); // default array
+  const [, setdata] = useState<item[]>([]); // default array
 
   async function Add(id: string) {
     try {
-      const data = await addToWish(id);
+      const data = await addToWishlist(id);
       if (data.status === "success") {
         toast.success(data.message, { position: "top-center" });
-        setWishCount(data.count);
+        wishContext?.setWishlistCount(data.count);
         setheart(true);
       } else {
         toast.error(data.message, { position: "top-center" });
       }
-    } catch (error) {
+    } catch {
       toast.error("please log in first", { position: "top-center" });
     }
   }
 
-  async function getdata() {
+  const getdata = useCallback(async () => {
     try {
-      const check: Wishlistdata | undefined = await getWishData();
+      const check: Wishlistdata | undefined = await getWishlistData();
       const wishItems = check?.data || [];
       setdata(wishItems);
 
       if (wishItems.find((item) => item._id === id)) {
         setheart(true);
       }
-    } catch (error) {
-      console.error("Error fetching wishlist:", error);
+    } catch {
+      console.error("Error fetching wishlist");
       setdata([]);
     }
-  }
+  }, [id]);
 
   useEffect(() => {
     getdata(); // استدعي دايمًا عند تغيير id
-  }, [id]);
+  }, [getdata]);
 
   return (
     <button

@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { clearCart, getCartData, removeFromCart, updateCart } from 'src/CartAction/CartAction'
 import { Button } from 'src/components/ui/button'
 import { CountContext } from 'src/CountProvider'
-import { cart, Cartdata } from 'src/types/cart.type'
+import { cart } from 'src/types/cart.type'
 
 export default function Cart() {
 
@@ -23,8 +23,10 @@ useEffect(()=>{
 
   async function getAllCartData(){
  setcartloading(true)
- const data:Cartdata = await  getCartData()
- setcart(data.data)
+ const data = await getCartData()
+ if (data) {
+   setcart(data.data)
+ }
  setcartloading(false) 
   }
 

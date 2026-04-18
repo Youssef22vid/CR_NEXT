@@ -5,11 +5,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import Image from "next/image";
-interface Category {
-  idCategory: string;
-  strCategory: string;
-  strCategoryThumb: string;
-}
+
 export default async function page() {
 
 const res = await fetch('https://www.themealdb.com/api/json/v1/1/categories.php');

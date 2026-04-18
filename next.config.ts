@@ -1,10 +1,17 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'www.themealdb.com',
+        hostname: 'ecommerce.routemisr.com', 
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.themealdb.com', 
+        pathname: '/**',
       },
     ],
   },

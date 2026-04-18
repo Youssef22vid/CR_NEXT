@@ -1,32 +1,43 @@
-import React from 'react'
+import React from 'react';
+import ProductCard from '../../_Components/ProductCard/ProductCard';
+import { buildApiUrl } from 'src/lib/utils';
 
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+interface Brand {
+  _id: string;
+  name: string;
+  image: string;
+}
 
-export default async function page() {
+async function getBrands(): Promise<Brand[]> {
+  const res = await fetch(buildApiUrl('/brands'));
+  const data = await res.json();
+  return data.data;
+}
 
-const res = await fetch('https://www.themealdb.com/api/json/v1/1/list.php?a=list');
-const data= await res.json()
-const BrandList:{strArea: string}[] = data.meals;
-
+export default async function BrandsPage() {
+  const brands = await getBrands();
 
   return (
-    <>
-    <h1 className='text-3xl my-5 font-bold'>Brands</h1>
-
-    <div className='grid lg:grid-cols-6 md:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-5'>
-      
-    {BrandList.map((item) => (
-  <Card key={item.strArea} className="border bg-gray-300 dark:bg-gray-800 hover:bg-emerald-600 transition-colors cursor-pointer">
-    <CardContent className="p-6">
-       <h3 className="text-center font-bold text-xl">{item.strArea}</h3>
-    </CardContent>
-  </Card>
-))}
-      
-    </div>
-    </>
-  )
+    <section className="py-10">
+      <div className="container mx-auto px-4">
+        <h1 className="text-3xl my-8 font-bold text-gray-800">Our Brands</h1>
+        
+        <div className="grid lg:grid-cols-6 md:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-6">
+          {brands && brands.map((brand: Brand) => (
+            <ProductCard 
+              key={brand._id} 
+              product={{
+                id: brand._id,
+                title: brand.name,
+                imageCover: brand.image,
+                price: 0,
+                ratingsAverage: 5,
+                category: { name: "Brand" }
+              }} 
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

@@ -6,7 +6,6 @@ import {
   useEffect,
   useState,
 } from "react";
-import { getUserToken } from "src/getToken";
 import { getCartData } from "./CartAction/CartAction";
 import { Cartdata } from "./types/cart.type";
 
@@ -24,19 +23,9 @@ export default function CountProvider({
   const [count, setCount] = useState(0);
 
   async function getCart() {
-    const token: unknown = await getUserToken();
-    if (token) {
-      const data: Cartdata = await getCartData();
-      const sum =
-        data.data?.products?.reduce((total, item) => total + item.count, 0) ||
-        0;
-      setCount(sum);
-
-      //     let sum = 0;
-      //    data.data.products.forEach((item)=>{
-      //     sum += item.count
-      //    })
-    }
+    const data: Cartdata | null = await getCartData();
+    const sum = data?.data?.products?.reduce((total, item) => total + item.count, 0) || 0;
+    setCount(sum);
   }
 
   useEffect(() => {
