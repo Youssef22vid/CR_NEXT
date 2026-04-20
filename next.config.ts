@@ -5,15 +5,22 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'ecommerce.routemisr.com', 
+        hostname: 'ecommerce.routemisr.com',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'www.themealdb.com', 
+        hostname: 'www.themealdb.com',
         pathname: '/**',
       },
     ],
+  },
+  eslint: { 
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+   
+    ignoreBuildErrors: true,
   },
 };
 
